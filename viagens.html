@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Viagens">
+<title>Viagens KM</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1916;
+    --surface2: #242320;
+    --border: #2e2d2a;
+    --accent: #e8c97a;
+    --accent2: #c4a85a;
+    --text: #f0ede6;
+    --text2: #9e9a8e;
+    --text3: #6a675e;
+    --danger: #e07a6a;
+    --success: #7abf8a;
+    --radius: 16px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    overflow-x: hidden;
+    overscroll-behavior: none;
+  }
+
+  /* ── LAYOUT ── */
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: -webkit-fill-available;
+  }
+
+  .header {
+    padding: calc(var(--safe-top) + 18px) 24px 18px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+
+  .header-sub {
+    font-size: 12px;
+    color: var(--text3);
+    font-weight: 300;
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 8px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 14px 8px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text3);
+    border: none;
+    background: none;
+    cursor: pointer;
+    transition: color 0.2s;
+    position: relative;
+    letter-spacing: 0.3px;
+  }
+
+  .tab.active { color: var(--accent); }
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 16px; right: 16px;
+    height: 2px;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+  }
+
+  /* ── SCROLL AREA ── */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 20px 16px calc(var(--safe-bottom) + 90px);
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── FORM ── */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .field {
+    margin-bottom: 14px;
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+
+  textarea { resize: none; height: 72px; }
+
+  select option { background: var(--surface2); }
+
+  .btn-primary {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #1a1610;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    margin-top: 4px;
+    letter-spacing: 0.3px;
+  }
+
+  .btn-primary:active { transform: scale(0.98); background: var(--accent2); }
+
+  /* ── TRIPS LIST ── */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin: 4px 4px 12px;
+  }
+
+  .trip-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    animation: slideIn 0.25s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .trip-dot {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 18px;
+  }
+
+  .trip-info { flex: 1; min-width: 0; }
+
+  .trip-name {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .trip-date {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  .trip-note {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .trip-km {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .trip-km-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--accent);
+  }
+
+  .trip-km-label {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .trip-delete {
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s;
+    flex-shrink: 0;
+  }
+
+  .trip-delete:active { color: var(--danger); }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text3);
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-title { font-size: 16px; color: var(--text2); margin-bottom: 6px; }
+  .empty-sub { font-size: 13px; }
+
+  /* ── STATS ── */
+  .stat-hero {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-hero::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: var(--accent);
+    opacity: 0.05;
+    border-radius: 50%;
+  }
+
+  .stat-hero-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+
+  .stat-hero-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 52px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-hero-unit {
+    font-size: 16px;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat-mini {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .stat-mini-label {
+    font-size: 10px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .stat-mini-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: var(--text);
+  }
+
+  .stat-mini-unit {
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  /* ── MONTHLY ── */
+  .month-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 10px;
+  }
+
+  .month-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .month-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    color: var(--text);
+  }
+
+  .month-km {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--accent);
+  }
+
+  .month-bar-bg {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .month-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  .month-meta {
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  /* ── FAB ── */
+  .fab {
+    position: fixed;
+    bottom: calc(var(--safe-bottom) + 24px);
+    right: 20px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #1a1610;
+    border: none;
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(232, 201, 122, 0.35);
+    transition: transform 0.15s, background 0.2s;
+    z-index: 60;
+  }
+
+  .fab:active { transform: scale(0.92); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    display: none;
+    align-items: flex-end;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px calc(var(--safe-bottom) + 24px);
+    width: 100%;
+    border-top: 1px solid var(--border);
+    animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-handle {
+    width: 36px; height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    margin: 0 auto 20px;
+  }
+
+  .modal-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    top: calc(var(--safe-top) + 80px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--success);
+    color: #0f1a12;
+    padding: 10px 20px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 200;
+    opacity: 0;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="header-title">Viagens KM</div>
+      <div class="header-sub">Registo de deslocações</div>
+    </div>
+    <div style="font-size:24px;">🚗</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('registar')">✏️ Registar</button>
+    <button class="tab" onclick="showPage('viagens')">📋 Viagens</button>
+    <button class="tab" onclick="showPage('estatisticas')">📊 Resumo</button>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- PAGE: REGISTAR -->
+    <div id="page-registar" class="page active">
+      <div class="form-card">
+        <div class="form-title">Nova Viagem</div>
+        <div class="field">
+          <label>Data</label>
+          <input type="date" id="inp-data">
+        </div>
+        <div class="field">
+          <label>Destino / Descrição</label>
+          <input type="text" id="inp-viagem" placeholder="ex: Lisboa — Porto" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Quilómetros</label>
+          <input type="number" id="inp-kms" placeholder="0" min="0" step="0.1" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label>Notas (opcional)</label>
+          <textarea id="inp-nota" placeholder="Motivo, cliente, etc."></textarea>
+        </div>
+        <button class="btn-primary" onclick="addTrip()">Guardar Viagem</button>
+      </div>
+    </div>
+
+    <!-- PAGE: VIAGENS -->
+    <div id="page-viagens" class="page">
+      <div id="trips-filter" style="margin-bottom:14px;display:flex;gap:8px;align-items:center;">
+        <select id="filter-month" style="flex:1;" onchange="renderTrips()">
+          <option value="">Todos os meses</option>
+        </select>
+      </div>
+      <div id="trips-list"></div>
+    </div>
+
+    <!-- PAGE: ESTATÍSTICAS -->
+    <div id="page-estatisticas" class="page">
+      <div class="stat-hero">
+        <div class="stat-hero-label">Total Geral</div>
+        <div class="stat-hero-val" id="stat-total">0</div>
+        <div class="stat-hero-unit">quilómetros</div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-mini">
+          <div class="stat-mini-label">Viagens este mês</div>
+          <div class="stat-mini-val" id="stat-count">0</div>
+          <div class="stat-mini-unit">registos</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-label">Média este mês</div>
+          <div class="stat-mini-val" id="stat-avg">0</div>
+          <div class="stat-mini-unit">km / viagem</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-label">Mês c/ mais KMs</div>
+          <div class="stat-mini-val" id="stat-best-km">0</div>
+          <div class="stat-mini-unit" id="stat-best-month">—</div>
+        </div>
+        <div class="stat-mini">
+          <div class="stat-mini-label">KMs este mês</div>
+          <div class="stat-mini-val" id="stat-this-km">0</div>
+          <div class="stat-mini-unit">km</div>
+        </div>
+      </div>
+      <div class="section-label">Por Mês</div>
+      <div id="monthly-list"></div>
+    </div>
+
+  </div><!-- /content -->
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const STORAGE_KEY = 'viagens_km_v1';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e) { return []; }
+}
+
+function save(trips) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
+}
+
+let trips = load();
+
+// ── UTILS ──
+const months = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+                 'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+function formatDate(iso) {
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function monthKey(iso) {
+  const [y,m] = iso.split('-');
+  return `${y}-${m}`;
+}
+
+function monthLabel(key) {
+  const [y,m] = key.split('-');
+  return `${months[parseInt(m)-1]} ${y}`;
+}
+
+function fmtKm(n) {
+  return Number(n).toLocaleString('pt-PT', {minimumFractionDigits:0, maximumFractionDigits:1});
+}
+
+function tripEmoji(name) {
+  const n = name.toLowerCase();
+  if (n.includes('aeroporto') || n.includes('voo')) return '✈️';
+  if (n.includes('hospital') || n.includes('clinica') || n.includes('clínica')) return '🏥';
+  if (n.includes('hotel') || n.includes('alojamento')) return '🏨';
+  if (n.includes('reunião') || n.includes('reuniao') || n.includes('cliente')) return '💼';
+  if (n.includes('praia') || n.includes('algarve') || n.includes('costa')) return '🏖️';
+  if (n.includes('casa') || n.includes('home')) return '🏠';
+  return '📍';
+}
+
+function toast(msg, color) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = color || 'var(--success)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── PAGES ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'viagens') { populateFilterMonths(); renderTrips(); }
+  if (id === 'estatisticas') renderStats();
+}
+
+// ── ADD TRIP ──
+function addTrip() {
+  const data = document.getElementById('inp-data').value;
+  const viagem = document.getElementById('inp-viagem').value.trim();
+  const kms = parseFloat(document.getElementById('inp-kms').value);
+  const nota = document.getElementById('inp-nota').value.trim();
+
+  if (!data) { toast('Indica a data da viagem.','var(--danger)'); return; }
+  if (!viagem) { toast('Indica o destino da viagem.','var(--danger)'); return; }
+  if (!kms || kms <= 0) { toast('Indica os quilómetros.','var(--danger)'); return; }
+
+  const trip = { id: Date.now(), data, viagem, kms, nota };
+  trips.unshift(trip);
+  save(trips);
+
+  // reset
+  document.getElementById('inp-viagem').value = '';
+  document.getElementById('inp-kms').value = '';
+  document.getElementById('inp-nota').value = '';
+
+  toast('Viagem guardada! ✓');
+}
+
+// ── FILTER MONTHS ──
+function populateFilterMonths() {
+  const sel = document.getElementById('filter-month');
+  const current = sel.value;
+  const keys = [...new Set(trips.map(t => monthKey(t.data)))].sort().reverse();
+  sel.innerHTML = '<option value="">Todos os meses</option>';
+  keys.forEach(k => {
+    const o = document.createElement('option');
+    o.value = k; o.textContent = monthLabel(k);
+    if (k === current) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+// ── RENDER TRIPS ──
+function renderTrips() {
+  const filter = document.getElementById('filter-month').value;
+  const list = document.getElementById('trips-list');
+
+  let filtered = filter ? trips.filter(t => monthKey(t.data) === filter) : trips;
+  filtered = [...filtered].sort((a,b) => b.data.localeCompare(a.data));
+
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🗺️</div>
+      <div class="empty-title">Sem viagens registadas</div>
+      <div class="empty-sub">Adiciona a tua primeira viagem no separador Registar</div>
+    </div>`;
+    return;
+  }
+
+  // group by month
+  const groups = {};
+  filtered.forEach(t => {
+    const k = monthKey(t.data);
+    if (!groups[k]) groups[k] = [];
+    groups[k].push(t);
+  });
+
+  list.innerHTML = '';
+  Object.keys(groups).sort().reverse().forEach(mk => {
+    const section = document.createElement('div');
+    const total = groups[mk].reduce((s,t) => s + t.kms, 0);
+    section.innerHTML = `<div class="section-label" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>${monthLabel(mk)}</span>
+      <span style="color:var(--accent);font-family:'DM Serif Display',serif;font-size:14px;letter-spacing:0">${fmtKm(total)} km</span>
+    </div>`;
+
+    groups[mk].forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'trip-card';
+      card.innerHTML = `
+        <div class="trip-dot">${tripEmoji(t.viagem)}</div>
+        <div class="trip-info">
+          <div class="trip-name">${t.viagem}</div>
+          <div class="trip-date">${formatDate(t.data)}</div>
+          ${t.nota ? `<div class="trip-note">${t.nota}</div>` : ''}
+        </div>
+        <div class="trip-km">
+          <div class="trip-km-val">${fmtKm(t.kms)}</div>
+          <div class="trip-km-label">km</div>
+        </div>
+        <button class="trip-delete" onclick="deleteTrip(${t.id})">×</button>`;
+      section.appendChild(card);
+    });
+
+    list.appendChild(section);
+  });
+}
+
+// ── DELETE ──
+function deleteTrip(id) {
+  if (!confirm('Eliminar esta viagem?')) return;
+  trips = trips.filter(t => t.id !== id);
+  save(trips);
+  populateFilterMonths();
+  renderTrips();
+  toast('Viagem eliminada.','var(--text3)');
+}
+
+// ── STATS ──
+function renderStats() {
+  const total = trips.reduce((s,t) => s + t.kms, 0);
+  document.getElementById('stat-total').textContent = fmtKm(total);
+
+  const thisMonth = monthKey(new Date().toISOString().split('T')[0]);
+  const thisTrips = trips.filter(t => monthKey(t.data) === thisMonth);
+  const thisKm = thisTrips.reduce((s,t) => s+t.kms, 0);
+
+  document.getElementById('stat-count').textContent = thisTrips.length;
+  document.getElementById('stat-avg').textContent = thisTrips.length ? fmtKm(thisKm / thisTrips.length) : '0';
+  document.getElementById('stat-this-km').textContent = fmtKm(thisKm);
+
+  // monthly map
+  const monthly = {};
+  trips.forEach(t => {
+    const k = monthKey(t.data);
+    monthly[k] = (monthly[k]||0) + t.kms;
+  });
+
+  const keys = Object.keys(monthly);
+  const maxKm = keys.length ? Math.max(...keys.map(k => monthly[k])) : 0;
+
+  // best month
+  if (keys.length) {
+    const bestKey = keys.reduce((a,b) => monthly[a] > monthly[b] ? a : b);
+    document.getElementById('stat-best-km').textContent = fmtKm(monthly[bestKey]);
+    document.getElementById('stat-best-month').textContent = monthLabel(bestKey);
+  }
+
+  // render monthly bars
+  const ml = document.getElementById('monthly-list');
+  ml.innerHTML = '';
+
+  if (!keys.length) {
+    ml.innerHTML = `<div class="empty-state" style="padding:30px 20px">
+      <div class="empty-icon">📊</div>
+      <div class="empty-title">Sem dados ainda</div>
+    </div>`;
+    return;
+  }
+
+  keys.sort().reverse().forEach(k => {
+    const km = monthly[k];
+    const trips_n = trips.filter(t => monthKey(t.data) === k).length;
+    const pct = maxKm > 0 ? (km/maxKm*100) : 0;
+    const card = document.createElement('div');
+    card.className = 'month-card';
+    card.innerHTML = `
+      <div class="month-header">
+        <div class="month-name">${monthLabel(k)}</div>
+        <div class="month-km">${fmtKm(km)} km</div>
+      </div>
+      <div class="month-bar-bg">
+        <div class="month-bar" style="width:${pct}%"></div>
+      </div>
+      <div class="month-meta">${trips_n} viagem${trips_n !== 1 ? 's' : ''}</div>`;
+    ml.appendChild(card);
+  });
+}
+
+// ── INIT ──
+document.getElementById('inp-data').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
